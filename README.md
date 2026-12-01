@@ -18,7 +18,7 @@ Runtime uses Python's standard library.
 Install from GitHub:
 
 ```sh
-herdr plugin install C0R0NELL/herdr-agents-sidebar
+herdr plugin install ynotzort/herdr-agents-sidebar
 ```
 
 After installation, open this plugin's **Settings** popup:
