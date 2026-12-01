@@ -35,7 +35,8 @@ rows = [
 class ConfigurationTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.root = Path(self.temp.name)
+        # Presentation resolves paths; macOS temp directories are symlinked.
+        self.root = Path(self.temp.name).resolve()
         self.config = self.root / "config.toml"
         self.config.write_text(CONFIG)
         self.presentation = Presentation(self.config, self.root / "state")

@@ -22,6 +22,7 @@ OPTIONS = (("Default", "default"), ("Blue", "#89b4fa")) + tuple(
 MODE_OPTIONS = (("Grouped", "grouped"), ("Priority", "priority"))
 FIELDS = (("Active", "active"), ("View", "view")) + tuple(
     (SIDEBAR_LABELS[name] + " color", name + "_color") for name in COLOR_FIELDS)
+TOGGLES = (("Show separator", "show_separator"), ("Single machine heading", "show_single_machine"))
 
 
 def display(value):
@@ -127,7 +128,7 @@ def settings_ui(herdr, store):
         while True:
             screen.erase()
             height, _ = screen.getmaxyx()
-            fields = FIELDS + (("Show separator", "show_separator"),) if tab == "grouped" else FIELDS
+            fields = FIELDS + TOGGLES if tab == "grouped" else FIELDS
             selected = min(selected, len(fields)-1)
             write(screen, 1, 2, fields[selected][0] if choosing else "Settings", curses.A_BOLD)
             field = fields[selected][1]
@@ -185,7 +186,7 @@ def settings_ui(herdr, store):
                         message = ""
                         continue
                     proposed = settings.with_profile(tab, **changes)
-                elif not choosing and field not in ("show_separator", "active"):
+                elif not choosing and field not in ("show_separator", "show_single_machine", "active"):
                     choosing = True
                     option = next((i for i, (_, code) in enumerate(choices)
                                    if code == getattr(profile, field)), 0)
@@ -194,7 +195,7 @@ def settings_ui(herdr, store):
                 elif field == "active":
                     proposed = settings.with_active(None if settings.enabled and settings.mode == tab else tab)
                 else:
-                    value = choices[option][1] if choosing else not profile.show_separator
+                    value = choices[option][1] if choosing else not getattr(profile, field)
                     proposed = settings.with_profile(tab, **{field: value})
                 try:
                     from runtime import save_settings

@@ -34,7 +34,7 @@ SETTINGS_SCHEMA = 5
 FACTORY_PRIORITY_LINES = (("status", "project", "agent"), ("machine",))
 LEGACY_VIEWS = ("agent", "agent/project", "agent/project/machine", "agent/project/machine/tab")
 PROFILE_FIELDS = {
-    "grouped": {*(name + "_color" for name in COLOR_FIELDS), "line1", "show_separator"},
+    "grouped": {*(name + "_color" for name in COLOR_FIELDS), "line1", "show_separator", "show_single_machine"},
     "priority": {*(name + "_color" for name in COLOR_FIELDS), "line1", "line2"},
 }
 
@@ -63,6 +63,7 @@ class ModeSettings:
     terminal_title_color: str = "default"
     terminal_title_stripped_color: str = "default"
     show_separator: bool = False
+    show_single_machine: bool = True
     line1: tuple = DEFAULT_PRIORITY_LINES[0]
     line2: tuple = DEFAULT_PRIORITY_LINES[1]
 
@@ -75,6 +76,8 @@ class ModeSettings:
     def normalized(self):
         if type(self.show_separator) is not bool:
             raise ValueError("Show separator must be On or Off")
+        if type(self.show_single_machine) is not bool:
+            raise ValueError("Single machine heading must be On or Off")
         lines = (self.line1, self.line2)
         if any(not isinstance(line, (list, tuple)) for line in lines):
             raise ValueError("View lines must be lists of fields")
@@ -131,6 +134,10 @@ class Settings:
     @property
     def show_separator(self):
         return self.profile().show_separator
+
+    @property
+    def show_single_machine(self):
+        return self.profile().show_single_machine
 
     def normalized(self):
         if self.mode not in MODES:
@@ -335,7 +342,7 @@ class Store:
             text = f"schema = {SETTINGS_SCHEMA}\n" + f"mode = {toml(settings.mode)}\nenabled = {toml(settings.enabled)}\n"
             for mode in MODES:
                 values = asdict(settings.profile(mode))
-                for name in (("line2",) if mode == "grouped" else ("show_separator",)):
+                for name in (("line2",) if mode == "grouped" else ("show_separator", "show_single_machine")):
                     values.pop(name)
                 text += f"\n[{mode}]\n" + "".join(f"{k} = {toml(v)}\n" for k, v in values.items())
             atomic_write(self.preferences, text)

@@ -39,7 +39,8 @@ across two lines. New details start hidden with Dark blue colors; each mode save
 its own view and colors.
 The Grouped tree requires Grouped order in Herdr. Priority rows work with either
 native order. Settings changes apply live;
-Show separator affects Grouped.
+Show separator affects Grouped. Grouped's **Single machine heading** set to Off
+hides the machine heading while only one machine is connected.
 **Restart sidebar** reloads the worker while keeping settings and activation.
 **Restore defaults** resets both profiles to the factory layout with both inactive.
 

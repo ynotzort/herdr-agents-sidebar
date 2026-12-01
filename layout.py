@@ -64,7 +64,7 @@ def key(machine, item):
     return AgentKey(machine.id, machine.session, item["workspace_id"], item["pane_id"])
 
 
-def layout(machines, *, gap_between_machines, mode="grouped", fields=None):
+def layout(machines, *, gap_between_machines, mode="grouped", fields=None, single_machine_heading=True):
     """Return owned desired state, including explicit clears for nonanchors.
 
 Cached machines remain part of grouping, as they do in Herdr's sidebar. The
@@ -77,7 +77,8 @@ shared server tokens cannot describe independent per-client machine catalogs.
     if any(field not in SIDEBAR_FIELDS for field in fields):
         raise ValueError("Unknown sidebar field")
     show_project = mode == "grouped" or "project" in fields
-    show_machine = mode == "grouped" or "machine" in fields
+    # Grouped may drop the heading while one machine makes it redundant.
+    show_machine = "machine" in fields if mode == "priority" else single_machine_heading or len(machines) > 1
     if len(machines) > MAX_MACHINES:
         raise ValueError("Machine limit exceeded; refusing a partial tree")
     result = {}
@@ -102,7 +103,7 @@ shared server tokens cannot describe independent per-client machine catalogs.
             heading = None
             if show_project and project not in projects:
                 heading = label(workspaces.get(project), "Unknown workspace", 76)
-                if not first or not show_machine:
+                if show_machine and not first:
                     heading = BLANK * 2 + heading
             pane = panes.get(agent["pane_id"], {})
             name = next((agent.get(field) for field in ("name", "display_agent", "agent", "title")
@@ -121,8 +122,10 @@ shared server tokens cannot describe independent per-client machine catalogs.
             # Native rows start at column 1, then at column 3 after headings.
             # Pad before the native icon to compensate for both row offsets.
             # Herdr adds a dot between this blank token and the native icon.
+            # Without machine headings, projects start at column 1, so agents
+            # move left one cell; a blank token cannot be empty.
             has_heading = (first and show_machine) or heading is not None
-            padding = 2 if has_heading else 4
+            padding = (2 if has_heading else 4) - (not show_machine)
             result[identity] = {
                 "has_machine": label(machine.label, "Unknown machine", 80) if first and show_machine else None,
                 "has_project": heading,

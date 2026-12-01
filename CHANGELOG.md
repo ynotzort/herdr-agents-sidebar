@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.4.0 - 2026-12-01
+
+### Features
+
+- Add Grouped's **Single machine heading** toggle. Off hides the machine heading
+  while only one machine is connected, moving projects to the first column and
+  agents one column left. Headings return when another machine connects. It
+  starts On, so existing layouts are unchanged.
+
+### Compatibility
+
+- Preferences stay schema 5 and older files load unchanged. Earlier versions
+  reject a saved `show_single_machine` key instead of overwriting it.
+
+### Fixes
+
+- Make the interrupted configuration-write test pass on macOS, where temporary
+  directories are symlinked.
+
 ## 0.3.1 - 2026-12-01
 
 ### Fixes

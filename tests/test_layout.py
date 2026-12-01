@@ -2,7 +2,7 @@
 
 import unittest
 
-from layout import AgentKey, Machine, layout, patches
+from layout import BLANK, AgentKey, Machine, layout, patches
 
 
 def snapshot(names=("first", "second"), workspace="w1", tokens=None):
@@ -30,6 +30,17 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(result[local]["has_project"], "project")
         self.assertEqual(result[AgentKey("local", "one", "w1", "w1:p2")]["has_gap"], "·")
         self.assertIsNone(result[AgentKey("remote", "two", "w1", "w1:p2")]["has_gap"])
+
+    def test_grouped_can_hide_the_heading_of_a_single_machine(self):
+        local, remote = Machine("local", "one", "machine01", snapshot()), Machine("remote", "two", "machine02", snapshot())
+        first, second = AgentKey("local", "one", "w1", "w1:p1"), AgentKey("local", "one", "w1", "w1:p2")
+        alone = layout([local], gap_between_machines=True, single_machine_heading=False)
+        self.assertIsNone(alone[first]["has_machine"])
+        self.assertEqual(alone[first]["has_project"], "project")
+        self.assertEqual((alone[first]["has_agent_prefix"], alone[second]["has_agent_prefix"]), (BLANK, BLANK * 3))
+        self.assertEqual(layout([local], gap_between_machines=True)[first]["has_machine"], "machine01")
+        both = layout([local, remote], gap_between_machines=True, single_machine_heading=False)
+        self.assertEqual(both, layout([local, remote], gap_between_machines=True))
 
     def test_priority_rows_keep_every_agents_context_without_tree_anchors(self):
         local = Machine("local", "one", "machine01", snapshot())

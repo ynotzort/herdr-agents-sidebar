@@ -225,7 +225,8 @@ class Reconciler:
         local = self.herdr.snapshot()
         machines = [local] + [self.cache[p["id"]] for p in self.profiles if p["id"] in self.cache]
         desired = {} if clear else layout(machines, gap_between_machines=settings.show_separator,
-                                         mode=settings.mode, fields=settings.visible_fields)
+                                         mode=settings.mode, fields=settings.visible_fields,
+                                         single_machine_heading=settings.show_single_machine)
         renew = now >= self.next_renew
         removals, updates = patches(machines, desired, renew=renew)
         # Each endpoint clears old anchors before setting new ones. Remote work
@@ -248,7 +249,8 @@ class Reconciler:
         if not any(m.id == current.id for m in combined):
             combined.append(current)
         desired = {} if clear else layout(combined, gap_between_machines=settings.show_separator,
-                                         mode=settings.mode, fields=settings.visible_fields)
+                                         mode=settings.mode, fields=settings.visible_fields,
+                                         single_machine_heading=settings.show_single_machine)
         # Fresh state before every attempt, including after ambiguous timeouts.
         now = time.monotonic()
         renew = not clear and now >= self.remote_renew.get(current.id, 0)
