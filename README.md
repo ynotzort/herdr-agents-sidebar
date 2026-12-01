@@ -8,7 +8,7 @@ status and navigation. **Settings** provides independent layouts and colors,
 including **Default** (yellow machines, blue projects, purple names and dark blue tabs), and turns the `·`
 separator between machines on or off. The separator starts **Off**.
 
-Requires Linux, Herdr 0.9.3+ and Python 3.11+ with curses.
+Requires Linux or macOS, Herdr 0.9.3+ and Python 3.11+ with curses.
 Runtime uses Python's standard library.
 
 | Grouped | Priority |
@@ -21,7 +21,12 @@ Install from GitHub:
 herdr plugin install C0R0NELL/herdr-agents-sidebar
 ```
 
-After installation, open this plugin's **Settings** in the Plugin Manager.
+After installation, open this plugin's **Settings** popup:
+
+```sh
+herdr plugin action invoke c0r0nell.agents-sidebar.settings
+```
+
 Choose the **Grouped** or **Priority** tab to match the order currently selected
 in Herdr's agent sidebar, then set **Active → Yes**. Both modes start inactive;
 activating one leaves the other inactive. Settings does not change Herdr's order.

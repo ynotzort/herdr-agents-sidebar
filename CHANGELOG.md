@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 - 2026-12-01
+
+### Fixes
+
+- Allow installation on macOS; the runtime already uses only POSIX APIs.
+- Document how to open Settings with `herdr plugin action invoke`.
+
 ## 0.3.0 - 2026-10-12
 
 ### Breaking changes
